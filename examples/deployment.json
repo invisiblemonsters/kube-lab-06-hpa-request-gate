@@ -1,0 +1,76 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "demo-web",
+    "namespace": "demo"
+  },
+  "spec": {
+    "selector": {
+      "matchLabels": {
+        "app": "demo-web"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "demo-web"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "web",
+            "image": "nginx:1.28-alpine",
+            "resources": {
+              "requests": {
+                "cpu": "0.25"
+              }
+            }
+          },
+          {
+            "name": "worker",
+            "image": "busybox:1.37",
+            "command": [
+              "sleep",
+              "3600"
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "100m"
+              }
+            }
+          }
+        ],
+        "initContainers": [
+          {
+            "name": "setup",
+            "image": "busybox:1.37",
+            "command": [
+              "echo",
+              "initialized"
+            ]
+          },
+          {
+            "name": "log-tail",
+            "image": "busybox:1.37",
+            "command": [
+              "tail",
+              "-f",
+              "/dev/null"
+            ],
+            "restartPolicy": "Always",
+            "resources": {
+              "requests": {
+                "cpu": "25m"
+              },
+              "limits": {
+                "cpu": "100m"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
